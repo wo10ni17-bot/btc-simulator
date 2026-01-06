@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>终极版 BTC App Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body{display:flex;justify-content:center;align-items:center;background:#f0f0f5;height:100vh;margin:0;font-family:sans-serif;}
+    .phone-container{background:white;border-radius:30px;width:360px;box-shadow:0 5px 15px rgba(0,0,0,0.2);overflow:hidden;position:relative;}
+    header{display:flex;justify-content:space-around;align-items:center;background:#4a90e2;color:white;padding:10px;}
+    header button{background:transparent;border:none;color:white;font-size:1em;cursor:pointer;padding:5px 10px;}
+    header button.active{border-bottom:2px solid #fff;}
+    .lang-switch{position:absolute;top:10px;right:10px;}
+    .lang-switch button{margin:0 2px;padding:4px 8px;font-size:0.9em;border:none;cursor:pointer;background:#fff;border-radius:4px;}
+    .lang-switch button.active{background:#4a90e2;color:white;}
+    .content{padding:15px;text-align:center;}
+    .content img{width:80%;margin:10px 0;border:1px solid #ddd;border-radius:10px;}
+    .content h2{margin:10px 0 5px;font-size:1.1em;color:#333;}
+    .content p{margin:5px 0;color:#555;line-height:1.4em;}
+    .tip{background:#f9f9f9;color:#444;font-size:0.9em;padding:8px;border-left:3px solid #4a90e2;margin:10px 0;display:none;}
+    .tip.show{display:block;}
+    .progress-bar{display:flex;justify-content:space-between;margin:10px 15px;}
+    .progress-bar div{flex:1;height:6px;background:#ddd;margin:0 4px;border-radius:3px;transition:background 0.3s;}
+    .progress-bar div.active{background:#4a90e2;}
+    .nav-buttons{display:flex;justify-content:space-between;margin:15px;}
+    .nav-buttons button{flex:1;margin:0 5px;padding:8px;font-size:1em;border:none;border-radius:5px;cursor:pointer;background:#4a90e2;color:white;}
+  </style>
+</head>
+<body>
+<div class="phone-container">
+  <header>
+    <button id="btn-cash" class="active">Cash App</button>
+    <button id="btn-paypal">PayPal</button>
+  </header>
+  <div class="lang-switch">
+    <button id="lang-en">EN</button>
+    <button id="lang-zh" class="active">中文</button>
+  </div>
+  <div class="content">
+    <h2 id="step-title"></h2>
+    <p id="step-desc"></p>
+    <img id="step-img" src="" alt="步骤截图">
+    <p id="step-tip" class="tip"></p>
+  </div>
+  <div class="progress-bar" id="progress-bar"></div>
+  <div class="nav-buttons">
+    <button id="prev-btn">上一步</button>
+    <button id="next-btn">下一步</button>
+  </div>
+</div>
+
+<script>
+const stepsData={
+  zh:{
+    cashapp:[
+      {title:"注册并绑定银行",desc:"在 Cash App 中创建账户后，请前往“我的现金”页面并绑定银行卡。",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-2.png",tip:"提示：请使用本人银行账户。"},
+      {title:"账户充值",desc:"输入充值金额，余额会更新。",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-3.png",tip:"提示：输入 Cash App PIN 确认。"},
+      {title:"启用比特币交易",desc:"进入“投资”页面，点击启用比特币功能。",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-5.png",tip:""},
+      {title:"购买比特币",desc:"选择购买金额并点击下一步，输入 PIN 确认交易。",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-7.png",tip:"提示：初次购买需设置 PIN。"},
+      {title:"查看钱包",desc:"在 Bitcoin 标签查看余额。",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-6.png",tip:""}
+    ],
+    paypal:[
+      {title:"登录 PayPal",desc:"打开 PayPal 并登录。",img:"https://images.pexels.com/photos/6214480/pexels-photo-6214480.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",tip:""},
+      {title:"添加支付方式",desc:"在设置中绑定银行卡或卡片。",img:"https://images.pexels.com/photos/29502367/pexels-photo-29502367/free-photo-of-mobile-payment-with-paypal-on-laptop-screen.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",tip:""},
+      {title:"购买比特币",desc:"选择 BTC 并点击 Buy，输入金额并确认。",img:"https://images.pexels.com/photos/29502367/pexels-photo-29502367/free-photo-of-mobile-payment-with-paypal-on-laptop-screen.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",tip:"提示：确保支付方式有效。"},
+      {title:"确认交易",desc:"确认交易后，BTC 会出现在钱包中。",img:"https://images.pexels.com/photos/29502367/pexels-photo-29502367/free-photo-of-mobile-payment-with-paypal-on-laptop-screen.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",tip:""}
+    ]
+  },
+  en:{
+    cashapp:[
+      {title:"Register & Link Bank",desc:"After creating Cash App account, link your bank.",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-2.png",tip:"Tip: Use your own bank account."},
+      {title:"Add Funds",desc:"Enter amount to add, balance updates.",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-3.png",tip:"Tip: Confirm with Cash App PIN."},
+      {title:"Enable Bitcoin",desc:"Go to Invest tab, enable Bitcoin withdrawals.",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-5.png",tip:""},
+      {title:"Buy Bitcoin",desc:"Select amount, tap Next, enter PIN to confirm.",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-7.png",tip:"Tip: First-time BTC purchase requires PIN."},
+      {title:"View Wallet",desc:"Go to Bitcoin tab to view balance.",img:"https://breet.io/blog/wp-content/uploads/2023/09/images-6.png",tip:""}
+    ],
+    paypal:[
+      {title:"Login to PayPal",desc:"Open PayPal and login.",img:"https://images.pexels.com/photos/6214480/pexels-photo-6214480.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",tip:""},
+      {title:"Add Payment Method",desc:"Bind bank or card in settings.",img:"https://images.pexels.com/photos/29502367/pexels-photo-29502367/free-photo-of-mobile-payment-with-paypal-on-laptop-screen.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",tip:""},
+      {title:"Buy Bitcoin",desc:"Select BTC, tap Buy, enter amount, confirm.",img:"https://images.pexels.com/photos/29502367/pexels-photo-29502367/free-photo-of-mobile-payment-with-paypal-on-laptop-screen.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",tip:"Tip: Ensure payment method valid."},
+      {title:"Confirm Purchase",desc:"Confirm transaction, BTC appears in wallet.",img:"https://images.pexels.com/photos/29502367/pexels-photo-29502367/free-photo-of-mobile-payment-with-paypal-on-laptop-screen.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",tip:""}
+    ]
+  }
+};
+
+let currentLang="zh", currentApp="cashapp", stepIndex=0;
+
+const btnCash=document.getElementById("btn-cash");
+const btnPayPal=document.getElementById("btn-paypal");
+const btnLangEn=document.getElementById("lang-en");
+const btnLangZh=document.getElementById("lang-zh");
+const titleEl=document.getElementById("step-title");
+const descEl=document.getElementById("step-desc");
+const imgEl=document.getElementById("step-img");
+const tipEl=document.getElementById("step-tip");
+const prevBtn=document.getElementById("prev-btn");
+const nextBtn=document.getElementById("next-btn");
+const progressBar=document.getElementById("progress-bar");
+
+function updateContent(){
+  const steps=stepsData[currentLang][currentApp];
+  if(stepIndex<0) stepIndex=0;
+  if(stepIndex>=steps.length) stepIndex=steps.length-1;
+  titleEl.textContent=steps[stepIndex].title;
+  descEl.textContent=steps[stepIndex].desc;
+  imgEl.src=steps[stepIndex].img;
+  tipEl.textContent=steps[stepIndex].tip;
+  tipEl.className=steps[stepIndex].tip?"tip show":"tip";
+  progressBar.innerHTML="";
+  steps.forEach((_,i)=>{
+    const div=document.createElement("div");
+    if(i<=stepIndex) div.classList.add("active");
+    progressBar.appendChild(div);
+  });
+  prevBtn.disabled=(stepIndex===0);
+  nextBtn.disabled=(stepIndex===steps.length-1);
+}
+
+btnCash.addEventListener("click",()=>{currentApp="cashapp";stepIndex=0;btnCash.classList.add("active");btnPayPal.classList.remove("active");updateContent();});
+btnPayPal.addEventListener("click",()=>{currentApp="paypal";stepIndex=0;btnPayPal.classList.add("active");btnCash.classList.remove("active");updateContent();});
+btnLangEn.addEventListener("click",()=>{currentLang="en";btnLangEn.classList.add("active");btnLangZh.classList.remove("active");updateContent();});
+btnLangZh.addEventListener("click",()=>{currentLang="zh";btnLangZh.classList.add("active");btnLangEn.classList.remove("active");updateContent();});
+prevBtn.addEventListener("click",()=>{if(stepIndex>0){stepIndex--;updateContent();}});
+nextBtn.addEventListener("click",()=>{const steps=stepsData[currentLang][currentApp];if(stepIndex<steps.length-1){stepIndex++;updateContent();}});
+updateContent();
+</script>
+</body>
+</html>
